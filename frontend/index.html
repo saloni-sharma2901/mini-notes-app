@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Notes App</title>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+<script>
+const {useState,useEffect} = React;
+
+function App(){
+ const [title,setTitle] = useState("");
+ const [description,setDescription] = useState("");
+ const [notes,setNotes] = useState([]);
+ const [search,setSearch] = useState("");
+
+ const fetchNotes = async()=>{
+  const res = await axios.get("http://localhost:5000/api/notes");
+  setNotes(res.data);
+ }
+
+ useEffect(()=>{ fetchNotes() },[])
+
+ const addNote = async()=>{
+  await axios.post("http://localhost:5000/api/notes",{title,description});
+  setTitle("");
+  setDescription("");
+  fetchNotes();
+ }
+
+ const deleteNote = async(id)=>{
+  await axios.delete("http://localhost:5000/api/notes/"+id);
+  fetchNotes();
+ }
+
+ const filtered = notes.filter(n=>n.title.toLowerCase().includes(search.toLowerCase()));
+
+ return (
+  React.createElement("div",null,
+   React.createElement("h1",null,"Notes App"),
+   React.createElement("input",{placeholder:"Search",onChange:e=>setSearch(e.target.value)}),
+
+   React.createElement("div",null,
+    React.createElement("input",{placeholder:"Title",value:title,onChange:e=>setTitle(e.target.value)}),
+    React.createElement("input",{placeholder:"Description",value:description,onChange:e=>setDescription(e.target.value)}),
+    React.createElement("button",{onClick:addNote},"Add Note")
+   ),
+
+   filtered.map(n=>
+    React.createElement("div",{key:n._id},
+     React.createElement("h3",null,n.title),
+     React.createElement("p",null,n.description),
+     React.createElement("small",null,new Date(n.createdAt).toLocaleString()),
+     React.createElement("br"),
+     React.createElement("button",{onClick:()=>deleteNote(n._id)},"Delete")
+    )
+   )
+  )
+ )
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App))
+</script>
+</body>
+</html>
